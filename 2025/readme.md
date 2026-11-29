@@ -1,6 +1,6 @@
 # Solutions for the year 2025
 
-Done using basic C, as I wanted to check my low-level coding skills this year.
+Done using Raku to learn Perl, starting with 0 experience in the language. The goal was to get a gist of the language family.
 
 ## Installation
 
