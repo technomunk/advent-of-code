@@ -1,5 +1,5 @@
 let waypoints: [Character] = ["r", "o", "y", "g", "b", "v"]
-
+let maxDistOrder: [Character] = ["r", "v", "b", "g", "y", "o"]
 
 struct Robot {
     var pos: Int = 0
@@ -17,11 +17,34 @@ struct Robot {
     }
 }
 
-var robot = Robot()
-var p1 = 0
-while let line = readLine(strippingNewline: true) {
+func solveP1(_ line: String) -> Int {
+    var robot = Robot()
+    var ans = 0
     for w in line {
-        p1 += robot.walkTo(w)
+        ans += robot.walkTo(w)
     }
+    return ans
 }
-print(p1)
+
+func solveP2(_ line: String) -> Int {
+    var counts: [Character:Int] = [:]
+    for w in line {
+        counts[w, default: 0] += 1
+    }
+
+    var ans = 0
+    var robot = Robot()
+    for w in maxDistOrder {
+        let count = counts[w, default: 0]
+        if count == 0 { continue }
+
+        ans += robot.walkTo(w)
+        ans += (count - 1) * waypoints.count
+    }
+
+    return ans
+}
+
+let line = readLine(strippingNewline: true)!
+print(solveP1(line))
+print(solveP2(line))
