@@ -3,10 +3,12 @@
 
 import PackageDescription
 
+func day(_ n: Int) -> Target {
+    let name = n < 10 ? "Day0\(n)" : "Day\(n)"
+    return .executableTarget(name: name, dependencies: ["AoC"])
+}
+
 let package = Package(
     name: "2026",
-    targets: [
-        .executableTarget(name: "Day01"),
-        .executableTarget(name: "Day02"),
-    ]
+    targets: [.target(name: "AoC")] + (1...2).map(day)
 )
