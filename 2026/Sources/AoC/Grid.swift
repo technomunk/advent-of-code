@@ -50,6 +50,13 @@ open class Grid<Element> {
 
     public var count: Int { get { self.values.count } }
 
+    public subscript(_ x: Int, _ y: Int, default defaultVal: Element) -> Element {
+        guard x >= 0, x < self.width, y >= 0, y < self.height else {
+            return defaultVal
+        }
+        return self.values[y * self.width + x]
+    }
+
     public subscript(_ x: Int, _ y: Int) -> Element {
         get {
             assert(x >= 0 && x < self.width)
