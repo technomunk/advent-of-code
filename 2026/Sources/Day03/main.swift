@@ -1,24 +1,72 @@
 import AoC
 
-struct RotatedSquares: Sequence, IteratorProtocol {
+extension Bool {
+    var int: Int {
+        return self ? 1 : 0
+    }
+}
+
+struct Square {
     let x: Int
     let y: Int
-    var dx: Int
-    var dy: Int
+    var a: Int
+    var b: Int
 
-    public init(x: Int, y: Int, sz: Int) {
+    public init(x: Int, y: Int, size: Int, rotation: Int = 0) {
         self.x = x
         self.y = y
-        self.dx = sz
-        self.dy = 0
+        self.a = size - rotation
+        self.b = rotation
     }
 
-    public mutating func next() -> [(Int, Int)]? {
-        guard self.dx > 1 else { return nil }
-        self.dx -= 1
-        self.dy += 1
-        let sq = [(x, y), (x+dx, y+dy), (x+dx-dy, y+dy+dx), (x-dy, y+dx)]
-        return sq
+    public mutating func rotate() -> Bool {
+        guard self.a > 1 else { return false }
+        self.a -= 1
+        self.b += 1
+        return true
+    }
+
+    public var xBounds: (Int, Int) {
+        return (x - b, x + a)
+    }
+
+    public var yBounds: (Int, Int) {
+        return (y, y + a - b)
+    }
+
+    public var vertices: SquareVertices {
+        return SquareVertices(self)
+    }
+
+    public subscript(_ idx: Int) -> (Int, Int) {
+        assert(idx >= 0 && idx <= 3, "A square has only 4 sides")
+        switch idx {
+        case 0:
+            return (x, y)
+        case 1:
+            return (x+a, y+b)
+        case 2:
+            return (x+a-b, y+b+a)
+        case 3:
+            return (x-b, y+a)
+        default:
+            return (-1, -1)
+        }
+    }
+}
+
+struct SquareVertices: Sequence, IteratorProtocol {
+    let square: Square
+    var step: Int = -1
+
+    init(_ square: Square) {
+        self.square = square
+    }
+
+    mutating func next() -> (Int, Int)? {
+        guard step < 3 else { return nil }
+        self.step += 1
+        return square[self.step]
     }
 }
 
@@ -31,39 +79,40 @@ class TreeGrid: Grid<Bool> {
         var count = 0
         for x in 0..<(self.width - 1) {
             for y in 0..<(self.height - 1) {
-                count += self.countSquaresWithTopLeftAt(x, y)
-                if rotated {
-                    count += self.countRotatedSquaresWithTopAt(x, y)
+                count += self.countSquaresFrom(x: x, y: y, rotated: rotated)
+            }
+        }
+        return count
+    }
+
+    func countSquaresFrom(x: Int, y: Int, rotated: Bool) -> Int {
+        guard self.hasTree(x, y) else { return 0 }
+
+        let maxSz = rotated ? self.width : min(self.width - x, self.height - y)
+        guard maxSz > 1 else { return 0 }
+
+        var count = 0
+        for sz in 1..<maxSz {
+            var sq = Square(x: x, y: y, size: sz)
+            count += self.hasSquare(sq).int
+            if rotated && sz > 1 {
+                while sq.rotate() {
+                    count += self.hasSquare(sq).int
                 }
             }
         }
         return count
     }
 
-    func countSquaresWithTopLeftAt(_ x: Int, _ y: Int) -> Int {
-        let sz = min(self.width - x, self.height - y)
-        guard sz > 1 else { return 0 }
-        return (1..<sz).count(where: { self.hasSquareWithTopLeftAt(x: x, y: y, sz: $0) })
+    func hasSquare(_ sq: Square) -> Bool {
+        let (minX, maxX) = sq.xBounds
+        guard minX >= 0, maxX < self.width else { return false }
+        let (minY, maxY) = sq.yBounds
+        guard minY >= 0, maxY < self.height else { return false }
+        return sq.vertices.allSatisfy({ (x, y) in return self.hasTree(x, y) })
     }
 
-    func countRotatedSquaresWithTopAt(_ x: Int, _ y: Int) -> Int {
-        var count = 0
-        for sz in 2 ..< self.width {
-            count += RotatedSquares(x: x, y: y, sz: sz)
-                .count(where: { $0.allSatisfy({ (x, y) in return self.isTree(x, y) }) })
-        }
-        return count
-    }
-
-    func hasSquareWithTopLeftAt(x: Int, y: Int, sz: Int) -> Bool {
-        guard x + sz < self.width, y + sz < self.height else {
-            return false
-        }
-        return [(x, y), (x+sz, y), (x, y+sz), (x+sz, y+sz)]
-            .allSatisfy({ (x, y) in return self.isTree(x, y) })
-    }
-
-    func isTree(_ x: Int, _ y: Int) -> Bool {
+    func hasTree(_ x: Int, _ y: Int) -> Bool {
         return self[x, y, default: false]
     }
 }
