@@ -1,6 +1,6 @@
 import AoC
 
-struct Patterns {
+struct Pattern {
     var data: [Character]
     let length: Int
 
@@ -38,7 +38,7 @@ struct Patterns {
 func minPatternLength(_ line: String) -> Int {
     if line.allSatisfy({ $0 == "?" }) { return 1 }
     for sz in 1..<line.count {
-        var p = Patterns(length: sz)
+        var p = Pattern(length: sz)
         if p.canProduce(line) {
             return sz
         }
@@ -46,4 +46,6 @@ func minPatternLength(_ line: String) -> Int {
     return line.count
 }
 
-print(lines().map(minPatternLength).sum())
+let input = Array(lines())
+print(input.map(minPatternLength).sum())
+print(minPatternLength(input.joined()))
