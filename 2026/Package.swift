@@ -10,5 +10,6 @@ func day(_ n: Int) -> Target {
 
 let package = Package(
     name: "2026",
-    targets: [.target(name: "AoC")] + (1...6).map(day)
+    platforms: [.macOS(.v13)],
+    targets: [.target(name: "AoC")] + (1...7).map(day)
 )
