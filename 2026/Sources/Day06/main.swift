@@ -15,16 +15,13 @@ class Graph {
 
     public func middleNode() -> Int {
         var dists: [Int:Int] = [:]
-        var q: [(Int, Int)] = []
+        var q: Queue<(Int, Int)> = Queue()
         for corner in corners() {
             dists[corner] = 0
             q.append((corner, 0))
         }
 
-        var head = 0
-        while head < q.count {
-            let (n, d) = q[head]
-            head += 1
+        while let (n, d) = q.take() {
             for neighbor in links[n]! {
                 if dists[neighbor, default: Int.max] <= d + 1 {
                     continue
@@ -35,6 +32,41 @@ class Graph {
         }
 
         return dists.max(by: { a, b in a.value < b.value })!.key
+    }
+
+    public func dist(_ a: Int, to: [Int]) -> [Int:Int] {
+        var dists: [Int:Int] = [a:0]
+        var q = Queue([(a, 0)])
+
+        while let (n, d) = q.take() {
+            for neighbor in links[n]! {
+                if dists[neighbor, default: Int.max] <= d + 1 {
+                    continue
+                }
+                dists[neighbor] = d + 1
+                q.append((neighbor, d+1))
+            }
+        }
+
+        return dists.filter({ to.contains($0.key) })
+    }
+
+    public func findCoord(of: Int, given: [Int:Pt2]) -> Pt2 {
+        let steps = self.dist(of, to: Array(given.keys))
+        var dists: [Pt2:Int] = [:]
+        for (k, pt) in given {
+            dists[pt] = steps[k]!
+        }
+
+        for x in 1...50 {
+            for y in 1...50 {
+                let coord = Pt2(x: x, y: y)
+                if dists.allSatisfy({ taxiDist($0.key, coord) == $0.value }) {
+                    return coord
+                }
+            }
+        }
+        return Pt2(x: -1, y: -1)
     }
 
     public var description: String { return links.description }
@@ -62,3 +94,5 @@ func parseGraph<S: Sequence>(_ s: S) -> Graph where S.Element == String {
 
 let graph = parseGraph(lines())
 print(graph.middleNode())
+let coord = graph.findCoord(of: 2026, given: [1: Pt2(x: 47, y: 30), 2: Pt2(x: 29,y: 59), 3: Pt2(x: 56, y: 35)])
+print("\(coord.x),\(coord.y)")
